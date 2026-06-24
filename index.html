@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ten Steps" />
+  <title>Ten Steps to Greatness</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: #1A1A2E;
+      color: #F0EAD6;
+      font-family: 'Georgia', 'Times New Roman', serif;
+      padding-bottom: 60px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* HEADER */
+    .header {
+      background: linear-gradient(180deg, #0F0F20 0%, #1A1A2E 100%);
+      padding: 48px 20px 24px;
+      border-bottom: 1px solid #2D2D50;
+      text-align: center;
+    }
+    .header-greeting {
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: #4A4A6A;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .header-title {
+      font-family: 'Crimson Pro', serif;
+      font-size: 26px;
+      font-weight: 600;
+      color: #F0EAD6;
+      letter-spacing: 0.02em;
+      margin-bottom: 2px;
+    }
+    .header-subtitle {
+      font-family: 'Crimson Pro', serif;
+      font-size: 13px;
+      color: #6B6B8A;
+      font-style: italic;
+      margin-bottom: 20px;
+    }
+    .flames {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .flame-svg { display: block; }
+    .progress-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      color: #4A4A6A;
+      letter-spacing: 0.08em;
+      transition: color 0.5s;
+    }
+    .progress-label.all-done { color: #C9A84C; }
+    .progress-bar-track {
+      height: 2px;
+      background: #2D2D50;
+      border-radius: 2px;
+      overflow: hidden;
+      max-width: 200px;
+      margin: 8px auto 0;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #C9A84C, #E8D5A0);
+      border-radius: 2px;
+      transition: width 0.5s ease;
+    }
+
+    /* STEPS */
+    .steps-container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px 14px 0;
+    }
+    .step-card {
+      background: #22223A;
+      border: 1px solid #2D2D50;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      overflow: hidden;
+      transition: border-color 0.4s ease, background 0.4s ease;
+    }
+    .step-card.done {
+      background: #1E2E28;
+      border-color: #3A5448;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      padding: 14px 16px;
+      cursor: pointer;
+      gap: 12px;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .card-header:hover { background: rgba(201, 168, 76, 0.04); }
+    .step-num {
+      font-family: 'Crimson Pro', serif;
+      font-size: 13px;
+      color: #C9A84C;
+      font-weight: 300;
+      letter-spacing: 0.05em;
+      min-width: 20px;
+      opacity: 0.7;
+    }
+    .step-info { flex: 1; min-width: 0; }
+    .step-title {
+      font-family: 'Crimson Pro', serif;
+      font-size: 17px;
+      font-weight: 600;
+      color: #F0EAD6;
+    }
+    .step-card.done .step-title { color: #8BAF9E; }
+    .step-trigger {
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      color: #6B6B8A;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+    .chevron {
+      color: #4A4A6A;
+      flex-shrink: 0;
+      transition: transform 0.3s ease;
+    }
+    .chevron.open { transform: rotate(180deg); }
+    .card-body {
+      display: none;
+      padding: 0 16px 16px 48px;
+      border-top: 1px solid #2D2D50;
+    }
+    .step-card.done .card-body { border-top-color: #3A5448; }
+    .card-body.open { display: block; }
+    .short-desc {
+      font-family: 'Crimson Pro', serif;
+      font-size: 15px;
+      color: #B8A88A;
+      margin: 12px 0 10px;
+      font-style: italic;
+      line-height: 1.5;
+    }
+    .kavvanah {
+      font-family: 'Crimson Pro', serif;
+      font-size: 15px;
+      color: #D4C9B0;
+      line-height: 1.75;
+      margin-bottom: 14px;
+      font-weight: 300;
+    }
+    .complete-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 5px;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      border: 1px solid;
+      transition: all 0.25s ease;
+      background: transparent;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .complete-btn.undone {
+      border-color: #C9A84C;
+      color: #C9A84C;
+    }
+    .complete-btn.undone:hover { background: rgba(201, 168, 76, 0.1); }
+    .complete-btn.done-btn {
+      background: #2D5445;
+      border-color: #3A6B56;
+      color: #8BAF9E;
+    }
+
+    /* REFLECTION */
+    .reflection-section {
+      margin-top: 24px;
+      border-top: 1px solid #2D2D50;
+      padding-top: 20px;
+    }
+    .reflection-title {
+      font-family: 'Crimson Pro', serif;
+      font-size: 17px;
+      font-weight: 600;
+      color: #C9A84C;
+      margin-bottom: 4px;
+    }
+    .reflection-sub {
+      font-family: 'Crimson Pro', serif;
+      font-size: 13px;
+      color: #4A4A6A;
+      font-style: italic;
+      margin-bottom: 2px;
+    }
+    textarea {
+      width: 100%;
+      background: #1E1E32;
+      border: 1px solid #2D2D50;
+      border-radius: 8px;
+      color: #D4C9B0;
+      font-family: 'Crimson Pro', serif;
+      font-size: 15px;
+      line-height: 1.7;
+      padding: 14px;
+      resize: none;
+      outline: none;
+      margin-top: 12px;
+      transition: border-color 0.3s;
+    }
+    textarea:focus { border-color: #C9A84C; }
+    textarea::placeholder { color: #4A4A6A; font-style: italic; }
+    .saved-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      color: #3A5448;
+      margin-top: 6px;
+      letter-spacing: 0.05em;
+      display: none;
+    }
+    .saved-label.visible { display: block; }
+
+    /* FOOTER */
+    .footer {
+      text-align: center;
+      margin-top: 32px;
+      font-family: 'Crimson Pro', serif;
+      font-size: 13px;
+      color: #6B6B8A;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-greeting" id="greeting"></div>
+  <div class="header-title">Ten Steps</div>
+  <div class="header-subtitle">after Rav Avigdor Miller ז״ל</div>
+  <div class="flames" id="flames"></div>
+  <div class="progress-label" id="progress-label"></div>
+  <div class="progress-bar-track">
+    <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+</div>
+
+<div class="steps-container" id="steps-container"></div>
+
+<script>
+const STEPS = [
+  {
+    id: 1,
+    title: "Olam Haba",
+    trigger: "Morning — before you begin your day",
+    short: "Spend 30 seconds thinking of the World to Come.",
+    kavvanah: "Close your eyes. The noise of this world falls away. What you are building right now — every mitzvah, every kind word, every moment of learning — is being woven into something eternal. Thirty seconds. Let it be real.",
+  },
+  {
+    id: 2,
+    title: "I Love You, Hashem",
+    trigger: "Anytime — once today",
+    short: 'Say once, quietly: "I love You, Hashem."',
+    kavvanah: "Hashem does not need your words. You need them. Say it the way you mean it — not as liturgy, but as a man speaking to the One Who knows him completely and loves him anyway. Once is enough. Mean it.",
+  },
+  {
+    id: 3,
+    title: "Hidden Chesed",
+    trigger: "During your day — unannounced",
+    short: "Do one act of kindness that no one will know about.",
+    kavvanah: "The hidden deed is the purest deed. No applause, no gratitude, no record — except the one that counts. Look for the moment. It will present itself.",
+  },
+  {
+    id: 4,
+    title: "Lift Someone Up",
+    trigger: "When the opportunity arises",
+    short: "Say something to encourage another person.",
+    kavvanah: "Hashem lifts the humble. You are His instrument right now. One sentence — sincere, specific, true — can carry a person through a hard afternoon. Be like Hashem. Lift someone.",
+  },
+  {
+    id: 5,
+    title: "Cheshbon HaNefesh",
+    trigger: "Evening — looking back",
+    short: "Spend 1 minute reviewing yesterday.",
+    kavvanah: "Not to punish yourself. To see clearly. Where did you act well? Where did you miss? A merchant who never checks his accounts doesn't know if he's gaining or losing. One minute. Be honest. Move forward.",
+  },
+  {
+    id: 6,
+    title: "L'Shem Shamayim",
+    trigger: "During a meal — say it once",
+    short: 'Say once: "This is l\'shem shamayim — for the sake of Heaven."',
+    kavvanah: "Eating is physical. But when you eat to have strength to serve Hashem, the fork becomes a sacred instrument. One declaration at the table transforms the entire meal. Say it. Mean it.",
+  },
+  {
+    id: 7,
+    title: "Tzelem Elokim",
+    trigger: "When you look at another person today",
+    short: "Look into someone's face and think: I am seeing a tzelem Elokim.",
+    kavvanah: "The face across from you is not just a person. It is a reflection of the divine image, stamped into creation at the beginning of time. Look. Really look. See what is actually there.",
+  },
+  {
+    id: 8,
+    title: "The Big Smile",
+    trigger: "When you greet someone today",
+    short: "Give someone a full, genuine smile.",
+    kavvanah: "Hashem's face shines upon us — panim el panim, the light of His countenance. You can give a fraction of that to another person right now, for free, at no cost to you. A real smile. Not polite. Warm.",
+  },
+  {
+    id: 9,
+    title: "Malbish Arumim",
+    trigger: "During Birkos HaShachar — morning blessings",
+    short: 'When saying "Who clothes the naked," think about the gift of garments.',
+    kavvanah: "You woke up and there were clothes. Warm ones. Clothes that fit. That protect. That allow you to walk into the world with dignity. Hashem dressed you this morning. Feel the weight of that blessing.",
+  },
+  {
+    id: 10,
+    title: "Im Eshkachech",
+    trigger: "When reciting Shir HaMaalos before Birkas HaMazon",
+    short: 'At "If I forget you, Yerushalayim" — sit on the floor for one second and feel the loss.',
+    kavvanah: "One second on the floor. The Beis HaMikdash is gone. The Shechinah is in exile. We are not whole. This is not theater — it is the truest thing we say all day. One second of real mourning, then rise.",
+  },
+];
+
+function getTodayKey() {
+  const d = new Date();
+  return `avodah-${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+}
+
+const todayKey = getTodayKey();
+const reflectionKey = `reflection-${todayKey}`;
+
+let completed = {};
+let expanded = null;
+
+try {
+  const saved = localStorage.getItem(todayKey);
+  if (saved) completed = JSON.parse(saved);
+} catch {}
+
+function saveCompleted() {
+  try { localStorage.setItem(todayKey, JSON.stringify(completed)); } catch {}
+}
+
+function getGreeting() {
+  const h = new Date().getHours();
+  if (h < 12) return "Good morning";
+  if (h < 17) return "Good afternoon";
+  return "Good evening";
+}
+
+function completedCount() {
+  return Object.values(completed).filter(Boolean).length;
+}
+
+function flameSVG(filled) {
+  return `<svg class="flame-svg" width="20" height="20" viewBox="0 0 24 28" fill="none">
+    <path d="M12 2C12 2 7 8 7 14C7 17.3 9.2 20 12 20C14.8 20 17 17.3 17 14C17 10.5 14 6.5 12 2Z"
+      fill="${filled ? '#C9A84C' : '#2D2D42'}" stroke="${filled ? '#C9A84C' : '#3D3D58'}" stroke-width="1"/>
+    <path d="M12 12C12 12 10 14.5 10 16C10 17.1 10.9 18 12 18C13.1 18 14 17.1 14 16C14 14.5 12 12 12 12Z"
+      fill="${filled ? '#F0EAD6' : '#2D2D42'}" opacity="${filled ? 0.6 : 0.2}"/>
+  </svg>`;
+}
+
+function checkSVG() {
+  return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+    <polyline points="20 6 9 17 4 12"/>
+  </svg>`;
+}
+
+function chevronSVG() {
+  return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <polyline points="6 9 12 15 18 9"/>
+  </svg>`;
+}
+
+function updateHeader() {
+  const count = completedCount();
+  document.getElementById('greeting').textContent = getGreeting();
+
+  const flamesEl = document.getElementById('flames');
+  flamesEl.innerHTML = STEPS.map(s => flameSVG(!!completed[s.id])).join('');
+
+  const label = document.getElementById('progress-label');
+  if (count === 10) {
+    label.textContent = 'כל הכבוד — all ten complete';
+    label.classList.add('all-done');
+  } else {
+    label.textContent = `${count} of 10 complete`;
+    label.classList.remove('all-done');
+  }
+
+  document.getElementById('progress-fill').style.width = `${(count / 10) * 100}%`;
+}
+
+function renderSteps() {
+  const container = document.getElementById('steps-container');
+  const stepsHTML = STEPS.map(step => {
+    const isDone = !!completed[step.id];
+    const isOpen = expanded === step.id;
+    return `
+      <div class="step-card ${isDone ? 'done' : ''}" id="card-${step.id}">
+        <div class="card-header" onclick="toggleExpand(${step.id})">
+          <span class="step-num">${step.id}</span>
+          <div class="step-info">
+            <div class="step-title">${step.title}</div>
+            <div class="step-trigger">${step.trigger}</div>
+          </div>
+          <span class="chevron ${isOpen ? 'open' : ''}" id="chevron-${step.id}">${chevronSVG()}</span>
+        </div>
+        <div class="card-body ${isOpen ? 'open' : ''}" id="body-${step.id}">
+          <div class="short-desc">${step.short}</div>
+          <div class="kavvanah">${step.kavvanah}</div>
+          <button class="complete-btn ${isDone ? 'done-btn' : 'undone'}" onclick="toggleComplete(event, ${step.id})">
+            ${isDone ? checkSVG() + ' Done today' : 'Mark complete'}
+          </button>
+        </div>
+      </div>`;
+  }).join('');
+
+  const reflectionHTML = `
+    <div class="reflection-section">
+      <div class="reflection-title">Evening Cheshbon</div>
+      <div class="reflection-sub">One honest minute looking back</div>
+      <textarea id="reflection" rows="5"
+        placeholder="What went well today? Where did I miss? What do I carry into tomorrow?"
+        oninput="saveReflection(this.value)">${getReflection()}</textarea>
+      <div class="saved-label ${getReflection() ? 'visible' : ''}" id="saved-label">Saved</div>
+    </div>
+    <div class="footer">"The reward is according to the effort." — Avos 5:23</div>
+  `;
+
+  container.innerHTML = stepsHTML + reflectionHTML;
+}
+
+function getReflection() {
+  try { return localStorage.getItem(reflectionKey) || ''; } catch { return ''; }
+}
+
+function saveReflection(val) {
+  try {
+    localStorage.setItem(reflectionKey, val);
+    const label = document.getElementById('saved-label');
+    if (label) label.classList.toggle('visible', val.length > 0);
+  } catch {}
+}
+
+function toggleExpand(id) {
+  const wasOpen = expanded === id;
+  expanded = wasOpen ? null : id;
+
+  STEPS.forEach(s => {
+    const body = document.getElementById(`body-${s.id}`);
+    const chevron = document.getElementById(`chevron-${s.id}`);
+    if (body) body.classList.toggle('open', expanded === s.id);
+    if (chevron) chevron.classList.toggle('open', expanded === s.id);
+  });
+}
+
+function toggleComplete(e, id) {
+  e.stopPropagation();
+  if (completed[id]) {
+    delete completed[id];
+  } else {
+    completed[id] = true;
+  }
+  saveCompleted();
+
+  // Update this card
+  const card = document.getElementById(`card-${id}`);
+  const btn = card.querySelector('.complete-btn');
+  const isDone = !!completed[id];
+
+  card.classList.toggle('done', isDone);
+  btn.className = `complete-btn ${isDone ? 'done-btn' : 'undone'}`;
+  btn.innerHTML = isDone ? checkSVG() + ' Done today' : 'Mark complete';
+
+  updateHeader();
+}
+
+// Init
+updateHeader();
+renderSteps();
+</script>
+</body>
+</html>
