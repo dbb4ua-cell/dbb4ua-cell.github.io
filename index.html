@@ -238,6 +238,68 @@
     }
     .saved-label.visible { display: block; }
 
+    /* HISTORY */
+    .history-section {
+      margin-top: 24px;
+      border-top: 1px solid #2D2D50;
+      padding-top: 20px;
+    }
+    .history-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .history-title {
+      font-family: 'Crimson Pro', serif;
+      font-size: 17px;
+      font-weight: 600;
+      color: #C9A84C;
+    }
+    .history-body { display: none; margin-top: 14px; }
+    .history-body.open { display: block; }
+    .history-empty {
+      font-family: 'Crimson Pro', serif;
+      font-size: 14px;
+      color: #4A4A6A;
+      font-style: italic;
+    }
+    .history-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #22223A;
+    }
+    .history-row:last-child { border-bottom: none; }
+    .history-date {
+      font-family: 'Crimson Pro', serif;
+      font-size: 15px;
+      color: #D4C9B0;
+    }
+    .history-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .history-score {
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      color: #C9A84C;
+      letter-spacing: 0.05em;
+    }
+    .history-score.perfect { color: #E8D5A0; }
+    .history-reflection-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #3A5448;
+      title: "Reflection written";
+    }
+
     /* FOOTER */
     .footer {
       text-align: center;
@@ -446,7 +508,7 @@ function renderSteps() {
     <div class="footer">"The reward is according to the effort." — Avos 5:23</div>
   `;
 
-  container.innerHTML = stepsHTML + reflectionHTML;
+  container.innerHTML = stepsHTML + reflectionHTML + renderHistory();
 }
 
 function getReflection() {
@@ -458,7 +520,80 @@ function saveReflection(val) {
     localStorage.setItem(reflectionKey, val);
     const label = document.getElementById('saved-label');
     if (label) label.classList.toggle('visible', val.length > 0);
+    snapshotToday();
   } catch {}
+}
+
+// --- HISTORY ---
+
+function getHistory() {
+  try {
+    const h = localStorage.getItem('avodah-history');
+    return h ? JSON.parse(h) : [];
+  } catch { return []; }
+}
+
+function saveHistory(history) {
+  try { localStorage.setItem('avodah-history', JSON.stringify(history)); } catch {}
+}
+
+function snapshotToday() {
+  const count = completedCount();
+  const reflection = getReflection();
+  const d = new Date();
+  const dateStr = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  let history = getHistory();
+  const idx = history.findIndex(r => r.date === dateStr);
+  const entry = { date: dateStr, score: count, hasReflection: reflection.length > 0 };
+  if (idx >= 0) { history[idx] = entry; } else { history.unshift(entry); }
+  history = history.slice(0, 90);
+  saveHistory(history);
+}
+
+function formatHistoryDate(dateStr) {
+  try {
+    const parts = dateStr.split('-').map(Number);
+    const date = new Date(parts[0], parts[1] - 1, parts[2]);
+    return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  } catch { return dateStr; }
+}
+
+let historyOpen = false;
+
+function toggleHistory() {
+  historyOpen = !historyOpen;
+  const body = document.getElementById('history-body');
+  const chevron = document.getElementById('history-chevron');
+  if (body) body.classList.toggle('open', historyOpen);
+  if (chevron) chevron.classList.toggle('open', historyOpen);
+}
+
+function renderHistory() {
+  const history = getHistory();
+  const todayD = new Date();
+  const todayStr = todayD.getFullYear() + '-' + String(todayD.getMonth()+1).padStart(2,'0') + '-' + String(todayD.getDate()).padStart(2,'0');
+  const pastDays = history.filter(r => r.date !== todayStr);
+  let rowsHTML = '';
+  if (pastDays.length === 0) {
+    rowsHTML = '<div class="history-empty">No past days recorded yet.</div>';
+  } else {
+    rowsHTML = pastDays.map(r =>
+      '<div class="history-row">' +
+        '<div class="history-date">' + formatHistoryDate(r.date) + '</div>' +
+        '<div class="history-meta">' +
+          (r.hasReflection ? '<div class="history-reflection-dot" title="Reflection written"></div>' : '') +
+          '<div class="history-score ' + (r.score === 10 ? 'perfect' : '') + '">' + r.score + '/10</div>' +
+        '</div>' +
+      '</div>'
+    ).join('');
+  }
+  return '<div class="history-section">' +
+    '<div class="history-toggle" onclick="toggleHistory()">' +
+      '<div class="history-title">Past Days</div>' +
+      '<span class="chevron" id="history-chevron">' + chevronSVG() + '</span>' +
+    '</div>' +
+    '<div class="history-body" id="history-body">' + rowsHTML + '</div>' +
+  '</div>';
 }
 
 function toggleExpand(id) {
@@ -492,9 +627,11 @@ function toggleComplete(e, id) {
   btn.innerHTML = isDone ? checkSVG() + ' Done today' : 'Mark complete';
 
   updateHeader();
+  snapshotToday();
 }
 
 // Init
+snapshotToday();
 updateHeader();
 renderSteps();
 </script>
